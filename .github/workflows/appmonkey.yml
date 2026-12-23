@@ -1,0 +1,26 @@
+# AppMonkey: mobile code review of every pull request (https://appmonkey.ai).
+# The analysis runs in this job; the results go to AppMonkey, which comments on the pull request.
+name: AppMonkey
+
+on:
+  pull_request:
+  push:
+    branches: ["appmonkey/base"]   # the default branch: each push updates what pull requests are compared with
+  workflow_dispatch:         # run it on the default branch by hand for the initial scan
+
+permissions:
+  contents: read
+  id-token: write   # the job proves to AppMonkey which repository it runs for (no secret to store)
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: broken-bytes/appmonkey.ai-action/github@v1
+        with:
+          default-branch: "appmonkey/base"
+          fail-on: none
